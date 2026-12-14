@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "admin",
+      "password": "password123"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Login berhasil", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.environment.set("jwtToken", pm.response.json().token);
+    language: text/javascript
+order: 2000

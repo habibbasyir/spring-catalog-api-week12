@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f6f2">
+    <title>Katalog Produk</title>
+    <style>
+        :root {
+            --ink: #1d2925;
+            --muted: #64736c;
+            --line: #dce5df;
+            --paper: #fff;
+            --green: #176b4b;
+            --green-dark: #10563b;
+            --lime: #d6ef8d;
+            --red: #a63d34;
+            --canvas: #f3f6f2;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            min-width: 320px;
+            margin: 0;
+            color: var(--ink);
+            background: radial-gradient(#d7e1d9 .7px, transparent .7px) 0 0 / 18px 18px, var(--canvas);
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        }
+        button, input { font: inherit; }
+        .topbar {
+            display: flex;
+            min-height: 72px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 max(20px, calc((100vw - 1180px) / 2));
+            border-bottom: 1px solid rgba(29, 41, 37, .1);
+            background: rgba(255, 255, 255, .82);
+        }
+        .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; }
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--lime);
+            font-size: 18px;
+        }
+        .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+        .connection { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #d99a37; }
+        .connection[data-state="online"] .dot { background: #2e9b65; }
+        .connection[data-state="error"] .dot { background: #c94d40; }
+        main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 45px 0 60px; animation: enter .4s ease-out both; }
+        .eyebrow { margin: 0 0 8px; color: var(--green); font: 700 11px Consolas, monospace; text-transform: uppercase; }
+        h1 { margin: 0; font-size: 36px; line-height: 1.15; }
+        .intro { margin: 8px 0 26px; color: var(--muted); font-size: 14px; }
+        .layout { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); align-items: start; gap: 20px; }
+        .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 16px 42px rgba(29, 41, 37, .075); }
+        .form-panel { padding: 22px; }
+        h2 { margin: 0; font-size: 18px; }
+        .field { margin-top: 17px; }
+        label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+        input { width: 100%; height: 42px; padding: 0 11px; border: 1px solid #cbd8cf; border-radius: 5px; outline: none; }
+        input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(23, 107, 75, .12); }
+        input[readonly] { color: var(--muted); background: #f1f4f1; }
+        .actions, .row-actions { display: flex; align-items: center; gap: 8px; }
+        .actions { margin-top: 21px; }
+        .button { min-height: 37px; padding: 0 13px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 700; }
+        .button:disabled { cursor: wait; opacity: .6; }
+        .primary { color: white; background: var(--green); }
+        .primary:hover { background: var(--green-dark); }
+        .quiet { border-color: var(--line); color: var(--ink); background: white; }
+        .quiet:hover { background: #f5f8f5; }
+        .danger { color: var(--red); background: #fff0ed; }
+        .danger:hover { background: #ffe2dc; }
+        .small { min-height: 30px; padding: 0 9px; font-size: 12px; }
+        [hidden] { display: none !important; }
+        .notice { margin: 0; padding: 11px 14px; font-size: 13px; line-height: 1.45; }
+        .notice-error { border: 1px solid #f0c4bc; border-radius: 5px; color: #812c25; background: #fff4f1; }
+        .notice-success { border: 1px solid #c8e5ca; border-radius: 5px; color: #225d38; background: #f0f8ef; }
+        .form-notice { margin-top: 16px; }
+        .table-head { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 19px; border-bottom: 1px solid var(--line); }
+        .table-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+        .heading-group { display: flex; align-items: center; gap: 10px; }
+        .count { display: grid; min-width: 28px; height: 25px; padding: 0 7px; place-items: center; border-radius: 15px; color: var(--green-dark); background: #e8f4e9; font: 700 12px Consolas, monospace; }
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+        th, td { padding: 13px 17px; }
+        th { color: var(--muted); background: #f7f9f7; font: 700 10px Consolas, monospace; text-transform: uppercase; }
+        td { border-top: 1px solid #edf1ed; font-size: 13px; }
+        td:first-child { color: var(--muted); font: 12px Consolas, monospace; }
+        .price { font-weight: 700; }
+        .empty { height: 135px; color: var(--muted); text-align: center; }
+        #listNotice { border: 0; border-radius: 0; }
+        @keyframes enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 760px) {
+            .topbar { min-height: 64px; padding: 0 17px; }
+            main { width: min(100% - 28px, 600px); padding-top: 30px; }
+            .layout { grid-template-columns: 1fr; }
+            h1 { font-size: 31px; }
+            .connection { font-size: 0; }
+        }
+        @media (max-width: 420px) {
+            main { width: calc(100% - 20px); padding-top: 24px; }
+            .form-panel { padding: 17px; }
+            th, td { padding: 11px 12px; }
+            .small { padding: 0 7px; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    </style>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>Katalog<small>INVENTAR PRODUK</small></span></div>
+        <div id="connectionStatus" class="connection" data-state="loading" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="connectionText">Menghubungkan ke API</span></div>
+        <button id="logoutButton" class="button quiet" type="button">Keluar</button>
+    </header>
+    <main>
+        <p class="eyebrow">RUANG KERJA / PRODUK</p>
+        <h1>Katalog produk</h1>
+        <p class="intro">Kelola daftar produk dan harga dalam satu tempat.</p>
+        <div class="layout">
+            <section class="panel form-panel" aria-labelledby="formTitle">
+                <h2 id="formTitle">Tambah produk</h2>
+                <div id="formNotice" class="notice form-notice" role="status" aria-live="polite" hidden></div>
+                <form id="productForm">
+                    <div class="field"><label for="productId">ID produk</label><input id="productId" name="id" autocomplete="off" required></div>
+                    <div class="field"><label for="productName">Nama produk</label><input id="productName" name="name" autocomplete="off" maxlength="120" required></div>
+                    <div class="field"><label for="productPrice">Harga (Rp)</label><input id="productPrice" name="price" type="number" min="1000" step="any" inputmode="decimal" required></div>
+                    <div class="actions">
+                        <button id="submitButton" class="button primary" type="submit">Simpan produk</button>
+                        <button id="cancelEditButton" class="button quiet" type="button" hidden>Batal</button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel" aria-labelledby="listTitle">
+                <div class="table-head">
+                    <div>
+                        <div class="heading-group"><h2 id="listTitle">Daftar produk</h2><span id="productCount" class="count" aria-label="Jumlah produk">0</span></div>
+                        <p>Data tersimpan di katalog.</p>
+                    </div>
+                    <button id="refreshButton" class="button quiet" type="button">Muat ulang</button>
+                </div>
+                <div id="listNotice" class="notice" role="alert" hidden></div>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th scope="col">ID</th><th scope="col">Nama produk</th><th scope="col">Harga</th><th scope="col">Aksi</th></tr></thead>
+                        <tbody id="productTableBody"><tr><td class="empty" colspan="4">Memuat produk...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

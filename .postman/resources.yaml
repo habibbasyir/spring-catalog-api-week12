@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: fb0e8ad8-9098-49ff-86e1-865d6907489e
+
+localResources:
+  collections:
+    - ../submission/week12/Catalog API Week 12
+  environments:
+    - ../submission/week12/Catalog API.environment.yaml

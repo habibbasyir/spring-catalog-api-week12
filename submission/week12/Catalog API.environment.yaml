@@ -1,0 +1,6 @@
+name: Catalog API
+values:
+  - key: baseUrl
+    value: 'http://localhost:8081'
+  - key: jwtToken
+    value: ''
